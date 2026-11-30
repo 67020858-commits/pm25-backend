@@ -4,7 +4,7 @@
     "latitude": 19.1665,
     "longitude": 99.9019,
     "last_updated": "2026-12-01",
-    "current_pm25": 10.9,
+    "current_pm25": 11.4,
     "unit": "µg/m³",
     "system_status": "Operational (Real-time Open-Meteo + XGBoost v2)"
   },
@@ -12,45 +12,45 @@
     {
       "horizon": "t+1",
       "forecast_date": "2026-12-02",
-      "pm25_pred": 14.72,
-      "ci_lower_90": 1.28,
-      "ci_upper_90": 28.16,
-      "status_en": "Very Good",
-      "status_th": "ดีมาก"
+      "pm25_pred": 17.57,
+      "ci_lower_90": 4.13,
+      "ci_upper_90": 31.0,
+      "status_en": "Good",
+      "status_th": "ดี"
     },
     {
       "horizon": "t+2",
       "forecast_date": "2026-12-03",
-      "pm25_pred": 20.58,
+      "pm25_pred": 20.9,
       "ci_lower_90": 0.0,
-      "ci_upper_90": 41.92,
+      "ci_upper_90": 42.24,
       "status_en": "Good",
       "status_th": "ดี"
     },
     {
       "horizon": "t+3",
       "forecast_date": "2026-12-04",
-      "pm25_pred": 26.44,
-      "ci_lower_90": 4.2,
-      "ci_upper_90": 48.68,
+      "pm25_pred": 26.84,
+      "ci_lower_90": 4.6,
+      "ci_upper_90": 49.08,
       "status_en": "Moderate",
       "status_th": "ปานกลาง"
     },
     {
       "horizon": "t+4",
       "forecast_date": "2026-12-05",
-      "pm25_pred": 26.17,
+      "pm25_pred": 26.34,
       "ci_lower_90": 0.0,
-      "ci_upper_90": 55.16,
+      "ci_upper_90": 55.32,
       "status_en": "Moderate",
       "status_th": "ปานกลาง"
     },
     {
       "horizon": "t+5",
       "forecast_date": "2026-12-06",
-      "pm25_pred": 28.33,
+      "pm25_pred": 28.37,
       "ci_lower_90": 0.0,
-      "ci_upper_90": 64.92,
+      "ci_upper_90": 64.96,
       "status_en": "Moderate",
       "status_th": "ปานกลาง"
     },
@@ -66,9 +66,9 @@
     {
       "horizon": "t+7",
       "forecast_date": "2026-12-08",
-      "pm25_pred": 27.25,
+      "pm25_pred": 26.99,
       "ci_lower_90": 0.0,
-      "ci_upper_90": 66.36,
+      "ci_upper_90": 66.11,
       "status_en": "Moderate",
       "status_th": "ปานกลาง"
     }
