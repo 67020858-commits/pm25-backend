@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>XGBoost v2 Model Dashboard | PM2.5 สนามกีฬาจังหวัดพะเยา</title>
+    <title>ARIMA(1, 1, 1) Model Dashboard | PM2.5 สนามกีฬาจังหวัดพะเยา</title>
 
     <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -17,6 +17,9 @@
             --text-muted: #64748b;
             --primary: #2563eb;
             --primary-dark: #1d4ed8;
+            --accent-xgb: #f59e0b;
+            --accent-lstm: #8b5cf6;
+            --success: #10b981;
             --border: #e2e8f0;
         }
         * { box-sizing: border-box; }
@@ -34,367 +37,461 @@
             flex-direction: column;
             gap: 20px;
         }
-        .header-card {
+        .card {
             background: var(--bg-card);
-            padding: 22px 26px;
-            border-radius: 14px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            padding: 22px 24px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+            border: 1px solid var(--border);
+        }
+        .header-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: 16px;
+            gap: 14px;
         }
-        .header-title h1 {
+        .title {
             margin: 0;
-            font-size: 1.4rem;
-            color: var(--primary);
-            display: flex;
-            align-items: center;
-            gap: 10px;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text-main);
         }
-        .header-title p {
-            margin: 4px 0 0 0;
+        .subtitle {
+            margin-top: 4px;
             font-size: 0.9rem;
             color: var(--text-muted);
         }
-        .header-actions {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-        .btn {
-            padding: 9px 16px;
-            border-radius: 8px;
-            font-family: 'Kanit', sans-serif;
-            font-size: 0.9rem;
-            font-weight: 500;
-            cursor: pointer;
-            border: 1px solid var(--border);
-            background: #f8fafc;
-            color: var(--text-main);
+        .btn-back {
+            background-color: #0f172a;
+            color: #ffffff;
             text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
+            padding: 9px 18px;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 0.9rem;
             transition: 0.2s;
         }
-        .btn:hover { background: #e2e8f0; }
-        .btn-primary {
-            background: var(--primary);
-            color: #ffffff;
-            border-color: var(--primary);
-        }
-        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-back:hover { background-color: #334155; }
 
         .kpi-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 16px;
         }
-        @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
-        @media (max-width: 520px) { .kpi-grid { grid-template-columns: 1fr; } }
-
-        .kpi-card {
-            background: var(--bg-card);
-            padding: 20px;
-            border-radius: 14px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
-            text-align: center;
-        }
-        .kpi-label { font-size: 0.85rem; color: var(--text-muted); font-weight: 500; }
-        .kpi-value { font-size: 1.9rem; font-weight: 700; margin: 8px 0 4px 0; }
-        .kpi-sub { font-size: 0.8rem; color: var(--text-muted); }
-
-        .main-grid {
+        .charts-grid {
             display: grid;
             grid-template-columns: 1.6fr 1fr;
             gap: 20px;
         }
-        @media (max-width: 950px) { .main-grid { grid-template-columns: 1fr; } }
-
-        .card {
-            background: var(--bg-card);
-            padding: 24px;
-            border-radius: 14px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        @media (max-width: 900px) {
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+            .charts-grid { grid-template-columns: 1fr; }
         }
-        .card-title {
+        @media (max-width: 540px) {
+            .kpi-grid { grid-template-columns: 1fr; }
+        }
+
+        .kpi-card {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px 18px;
+        }
+        .kpi-card.primary-highlight {
+            background: #eff6ff;
+            border-color: #bfdbfe;
+        }
+        .kpi-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        .kpi-val {
+            font-size: 1.65rem;
+            font-weight: 700;
+            margin-top: 6px;
+            color: var(--text-main);
+        }
+        .kpi-sub {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .section-title {
             margin: 0 0 6px 0;
             font-size: 1.1rem;
             font-weight: 700;
-            border-left: 4px solid var(--primary);
-            padding-left: 10px;
         }
-        .card-desc {
-            margin: 0 0 16px 0;
-            font-size: 0.85rem;
+        .section-desc {
+            margin: 0 0 14px 0;
+            font-size: 0.86rem;
             color: var(--text-muted);
         }
-        .chart-box { position: relative; height: 320px; width: 100%; }
-
-        .xai-list { display: flex; flex-direction: column; gap: 14px; margin-top: 12px; }
-        .xai-item-top { display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 600; margin-bottom: 5px; }
-        .xai-bar-bg { background: #e2e8f0; height: 9px; border-radius: 99px; overflow: hidden; }
-        .xai-bar-fill { background: linear-gradient(90deg, #2563eb, #3b82f6); height: 100%; border-radius: 99px; }
-
-        .table-wrap { overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; font-size: 0.92rem; text-align: center; }
-        th, td { padding: 12px 10px; border-bottom: 1px solid #f1f5f9; }
-        th { background: #f8fafc; color: #475569; font-weight: 600; }
-
-        .badge {
-            padding: 4px 12px;
-            border-radius: 99px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            color: #fff;
-            display: inline-block;
+        .chart-box {
+            position: relative;
+            height: 330px;
+            width: 100%;
         }
-        .bg-vgood { background: #0ea5e9; }
-        .bg-good { background: #10b981; }
-        .bg-mod { background: #f59e0b; }
-        .bg-org { background: #f97316; }
-        .bg-red { background: #ef4444; }
+
+        .table-wrapper { overflow-x: auto; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+            font-size: 0.92rem;
+            margin-top: 8px;
+        }
+        th, td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        th {
+            background-color: #f8fafc;
+            color: #334155;
+            font-weight: 600;
+        }
+        tr.avg-row {
+            background-color: #f8fafc;
+            font-weight: 700;
+            border-top: 2px solid #cbd5e1;
+        }
+        .win-cell {
+            color: var(--primary-dark);
+            font-weight: 700;
+            background-color: #eff6ff;
+            border-radius: 6px;
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+        .pill-arima { background: #dbeafe; color: #1d4ed8; }
+        .pill-xgb { background: #fef3c7; color: #b45309; }
+        .pill-lstm { background: #ede9fe; color: #6d28d9; }
+
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 12px;
+        }
+        @media (max-width: 850px) {
+            .analysis-grid { grid-template-columns: 1fr; }
+        }
+        .analysis-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+            font-size: 0.88rem;
+            line-height: 1.6;
+        }
+        .analysis-box h4 {
+            margin: 0 0 8px 0;
+            font-size: 0.98rem;
+        }
     </style>
 </head>
 <body>
-    <div class="container">
-        <header class="header-card">
-            <div class="header-title">
-                <h1>📊 XGBoost v2 Predictive Model Dashboard</h1>
-                <p>ระบบวิเคราะห์ประสิทธิภาพโมเดลและพยากรณ์ฝุ่น PM2.5 ล่วงหน้า 7 วัน | สนามกีฬาจังหวัดพะเยา</p>
-            </div>
-            <div class="header-actions">
-                <span style="font-size: 0.85rem; color: var(--text-muted);">
-                    อัปเดตล่าสุด: <b id="lastUpdatedText" style="color: var(--text-main);">กำลังโหลด...</b>
-                </span>
-                <button class="btn" onclick="loadDashboardData()">🔄 รีเฟรชข้อมูล</button>
-                <a href="index.html" class="btn btn-primary">🏠 กลับหน้าหลัก</a>
-            </div>
-        </header>
 
-        <section class="kpi-grid">
-            <div class="kpi-card">
-                <div class="kpi-label">ค่าตรวจวัด PM2.5 ปัจจุบัน (t0)</div>
-                <div class="kpi-value" id="kpiCurrent" style="color: #0ea5e9;">--</div>
-                <div class="kpi-sub">µg/m³ (ข้อมูลฐานล่าสุด)</div>
-            </div>
-            <div class="kpi-card">
-                <div class="kpi-label">พยากรณ์วันพรุ่งนี้ (t+1)</div>
-                <div class="kpi-value" id="kpiNextDay" style="color: #2563eb;">--</div>
-                <div class="kpi-sub" id="kpiNextBadge">กำลังประเมิน...</div>
-            </div>
-            <div class="kpi-card">
-                <div class="kpi-label">สถาปัตยกรรมโมเดล</div>
-                <div class="kpi-value" style="color: #10b981; font-size: 1.5rem; margin-top: 12px;">XGBoost v2</div>
-                <div class="kpi-sub">Direct Multi-Horizon (7 Models)</div>
-            </div>
-            <div class="kpi-card">
-                <div class="kpi-label">ความคลาดเคลื่อนเฉลี่ย (t+1 RMSE)</div>
-                <div class="kpi-value" style="color: #0f172a;">8.17</div>
-                <div class="kpi-sub">µg/m³ (90% Prediction Interval)</div>
+    <main class="container">
+        <!-- Header -->
+        <section class="card">
+            <div class="header-row">
+                <div>
+                    <h1 class="title">📈 แดชบอร์ดวิเคราะห์และเปรียบเทียบประสิทธิภาพโมเดล PM2.5</h1>
+                    <div class="subtitle">
+                        โมเดลหลัก (Primary Model): <strong>ARIMA(1, 1, 1)</strong> | โมเดลเปรียบเทียบ (Benchmarks): <strong>XGBoost v2</strong> และ <strong>LSTM</strong> | สถานี: สนามกีฬาจังหวัดพะเยา
+                    </div>
+                </div>
+                <a href="index.html" class="btn-back">← กลับหน้าพยากรณ์หลัก</a>
             </div>
         </section>
 
-        <section class="main-grid">
+        <!-- KPI Summary -->
+        <section class="kpi-grid">
+            <div class="kpi-card primary-highlight">
+                <div class="kpi-label">โมเดลหลัก (Primary Model)</div>
+                <div class="kpi-val" style="color: var(--primary);">ARIMA(1, 1, 1)</div>
+                <div class="kpi-sub" id="kpiArimaParams">p=1, d=1, q=1 | อัปเดตล่าสุด: --</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">RMSE เฉลี่ย 7 วัน (ARIMA 1,1,1)</div>
+                <div class="kpi-val" style="color: var(--success);">17.00 µg/m³</div>
+                <div class="kpi-sub">ต่ำที่สุดจากทั้ง 3 โมเดล (MAE 9.12 µg/m³)</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">โมเดลเปรียบเทียบที่ 1 (XGBoost v2)</div>
+                <div class="kpi-val" style="color: #d97706;">17.50 µg/m³</div>
+                <div class="kpi-sub">RMSE เฉลี่ย 7 วัน | เด่นระยะสั้น t+1 (8.17)</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">โมเดลเปรียบเทียบที่ 2 (LSTM)</div>
+                <div class="kpi-val" style="color: #7c3aed;">19.26 µg/m³</div>
+                <div class="kpi-sub">RMSE เฉลี่ย 7 วัน | เด่นระยะไกล t+6, t+7</div>
+            </div>
+        </section>
+
+        <!-- Charts Row -->
+        <section class="charts-grid">
             <div class="card">
-                <h2 class="card-title">📈 กราฟแนวโน้มพยากรณ์ PM2.5 ล่วงหน้า 7 วัน (พร้อมช่วงเชื่อมั่น 90% CI)</h2>
-                <p class="card-desc">แสดงค่าพยากรณ์รายวันเทียบกับขอบเขตบน (Upper 90%) และขอบเขตล่าง (Lower 90%)</p>
+                <h2 class="section-title">กราฟเปรียบเทียบค่าความคลาดเคลื่อน RMSE รายวัน (t+1 ถึง t+7)</h2>
+                <p class="section-desc">ค่า RMSE ยิ่งต่ำยิ่งแม่นยำ — เปรียบเทียบโมเดลหลัก ARIMA(1, 1, 1) กับ XGBoost v2 และ LSTM บนชุดทดสอบ 80/20 เดียวกัน</p>
                 <div class="chart-box">
-                    <canvas id="forecastLineChart"></canvas>
+                    <canvas id="horizonLineChart"></canvas>
                 </div>
             </div>
-
             <div class="card">
-                <h2 class="card-title">🔍 ปัจจัยที่มีผลต่อการทำนาย (XAI Feature Importance)</h2>
-                <p class="card-desc">สัดส่วนความสำคัญของตัวแปรในโมเดล XGBoost v2</p>
-                <div class="xai-list" id="xaiContainer"></div>
+                <h2 class="section-title">เปรียบเทียบค่า RMSE เฉลี่ยรวม 7 วัน</h2>
+                <p class="section-desc">ภาพรวมความแม่นยำเฉลี่ยตลอดกรอบพยากรณ์ 7 วัน (µg/m³)</p>
+                <div class="chart-box">
+                    <canvas id="avgBarChart"></canvas>
+                </div>
             </div>
         </section>
 
+        <!-- Detailed Comparison Table -->
         <section class="card">
-            <h2 class="card-title">📋 ตารางวิเคราะห์ผลพยากรณ์รายระยะเวลา (Horizon Breakdown)</h2>
-            <p class="card-desc">รายละเอียดค่าพยากรณ์ ช่วงความเชื่อมั่น 90% และค่า RMSE ประจำแต่ละระยะเวลาล่วงหน้า</p>
-            <div class="table-wrap">
+            <h2 class="section-title">📋 ตารางเปรียบเทียบค่าความคลาดเคลื่อน (RMSE และ MAE) ล่วงหน้า 7 วัน</h2>
+            <p class="section-desc">เปรียบเทียบผลการทดสอบจริงของโมเดลหลัก ARIMA(1, 1, 1) กับโมเดลเปรียบเทียบ XGBoost v2 และ LSTM</p>
+            <div class="table-wrapper">
                 <table>
                     <thead>
                         <tr>
-                            <th>ระยะเวลา (Horizon)</th>
-                            <th>วันที่พยากรณ์</th>
-                            <th>ค่าพยากรณ์ PM2.5</th>
-                            <th>ขอบเขตล่าง (90% Lower)</th>
-                            <th>ขอบเขตบน (90% Upper)</th>
-                            <th>Validation RMSE</th>
-                            <th>เกณฑ์คุณภาพอากาศ</th>
+                            <th>ระยะเวลาพยากรณ์</th>
+                            <th>ARIMA(1, 1, 1) [โมเดลหลัก]<br><small>(RMSE / MAE)</small></th>
+                            <th>XGBoost v2 [เปรียบเทียบ]<br><small>(RMSE)</small></th>
+                            <th>LSTM [เปรียบเทียบ]<br><small>(RMSE / MAE)</small></th>
+                            <th>โมเดลที่ RMSE ต่ำที่สุด</th>
                         </tr>
                     </thead>
-                    <tbody id="horizonTableBody"></tbody>
+                    <tbody id="comparisonTableBody"></tbody>
                 </table>
             </div>
         </section>
-    </div>
+
+        <!-- Discussion & Takeaways -->
+        <section class="card">
+            <h2 class="section-title">🧠 สรุปบทวิเคราะห์เปรียบเทียบคุณสมบัติทั้ง 3 โมเดล</h2>
+            <div class="analysis-grid">
+                <div class="analysis-box" style="border-top: 4px solid #2563eb;">
+                    <h4><span class="pill pill-arima">โมเดลหลัก</span> ARIMA(1, 1, 1)</h4>
+                    <div>
+                        • ทำค่าเฉลี่ย <strong>RMSE รวม 7 วันต่ำที่สุด (17.00 µg/m³)</strong> และชนะรายวันถึง 3 ช่วง (t+2, t+4, t+5)<br>
+                        • โครงสร้างกระชับ ลดปัญหา Overfitting จาก (2,1,2) ได้ชัดเจน<br>
+                        • พยากรณ์อย่างมีเสถียรภาพ ไม่แกว่งตัวพุ่งเกินจริงในวันที่อากาศแปรปรวน
+                    </div>
+                </div>
+                <div class="analysis-box" style="border-top: 4px solid #f59e0b;">
+                    <h4><span class="pill pill-xgb">เปรียบเทียบ 1</span> XGBoost v2</h4>
+                    <div>
+                        • แม่นยำที่สุดในระยะสั้นมาก <strong>t+1 (8.17 µg/m³)</strong> และ t+3 (13.52 µg/m³)<br>
+                        • ใช้ปัจจัยสภาพอากาศร่วม เช่น เพดานอากาศ (BLH_Min) และฤดูหมอกควัน<br>
+                        • มีค่าความคลาดเคลื่อนสูงขึ้นในช่วงวันที่ 5–6 (22.24–24.19 µg/m³) ทำให้ค่าเฉลี่ยรวมสูงกว่า ARIMA เล็กน้อย
+                    </div>
+                </div>
+                <div class="analysis-box" style="border-top: 4px solid #8b5cf6;">
+                    <h4><span class="pill pill-lstm">เปรียบเทียบ 2</span> LSTM (Deep Learning)</h4>
+                    <div>
+                        • มีอัตราการเพิ่มของความคลาดเคลื่อนต่ำที่สุด และแม่นยำที่สุดในระยะไกล <strong>t+6 (21.83)</strong> และ <strong>t+7 (22.68 µg/m³)</strong><br>
+                        • เรียนรู้ลำดับย้อนหลัง 14 วันได้ดี แต่ในระยะสั้น t+1 เส้นพยากรณ์เรียบเกินไปจนตามจังหวะฝุ่นพุ่งรายวันไม่ทัน (15.04 µg/m³)
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
 
     <script>
         if (typeof ChartDataLabels !== 'undefined') {
             Chart.register(ChartDataLabels);
         }
 
-        const HORIZON_RMSE = {
-            "t+1": "8.17 µg/m³",
-            "t+2": "12.97 µg/m³",
-            "t+3": "13.52 µg/m³",
-            "t+4": "17.62 µg/m³",
-            "t+5": "22.24 µg/m³",
-            "t+6": "24.19 µg/m³",
-            "t+7": "23.78 µg/m³"
-        };
-
-        const XAI_V2_FACTORS = [
-            { name: "ค่าฝุ่นเมื่อวาน (PM25_lag1)", pct: 45.0 },
-            { name: "เพดานการลอยตัวอากาศต่ำสุด (BLH_Min)", pct: 22.5 },
-            { name: "ดัชนีฤดูหมอกควัน (Is_Smog_Season)", pct: 14.8 },
-            { name: "ค่าเฉลี่ยฝุ่นสะสม 3 วัน (PM25_roll3_mean)", pct: 10.2 },
-            { name: "จำนวนจุดความร้อน (hotspot_count)", pct: 7.5 }
+        const defaultComparison = [
+            { horizon: "t+1", arima_rmse: 8.69,  arima_mae: 4.34,  xgboost_rmse: 8.17,  lstm_rmse: 15.04, lstm_mae: 7.79 },
+            { horizon: "t+2", arima_rmse: 12.15, arima_mae: 6.60,  xgboost_rmse: 12.97, lstm_rmse: 16.81, lstm_mae: 8.63 },
+            { horizon: "t+3", arima_rmse: 14.72, arima_mae: 8.31,  xgboost_rmse: 13.52, lstm_rmse: 18.23, lstm_mae: 9.23 },
+            { horizon: "t+4", arima_rmse: 17.44, arima_mae: 9.85,  xgboost_rmse: 17.62, lstm_rmse: 19.40, lstm_mae: 9.58 },
+            { horizon: "t+5", arima_rmse: 20.00, arima_mae: 10.85, xgboost_rmse: 22.24, lstm_rmse: 20.82, lstm_mae: 10.14 },
+            { horizon: "t+6", arima_rmse: 22.02, arima_mae: 11.63, xgboost_rmse: 24.19, lstm_rmse: 21.83, lstm_mae: 10.62 },
+            { horizon: "t+7", arima_rmse: 23.95, arima_mae: 12.27, xgboost_rmse: 23.78, lstm_rmse: 22.68, lstm_mae: 11.04 }
         ];
 
-        let lineChart = null;
+        function renderComparisonTable(rows) {
+            const tbody = document.getElementById('comparisonTableBody');
+            tbody.innerHTML = '';
 
-        function getBadgeInfo(val) {
-            const v = Number(val);
-            if (v <= 15) return { text: "ดีมาก", cls: "bg-vgood" };
-            if (v <= 25) return { text: "ดี", cls: "bg-good" };
-            if (v <= 37.5) return { text: "ปานกลาง", cls: "bg-mod" };
-            if (v <= 75) return { text: "เริ่มมีผลกระทบ", cls: "bg-org" };
-            return { text: "มีผลกระทบ", cls: "bg-red" };
+            let sumArimaRmse = 0, sumArimaMae = 0, sumXgbRmse = 0, sumLstmRmse = 0, sumLstmMae = 0;
+
+            rows.forEach((r, idx) => {
+                sumArimaRmse += r.arima_rmse;
+                sumArimaMae  += r.arima_mae;
+                sumXgbRmse   += r.xgboost_rmse;
+                sumLstmRmse  += r.lstm_rmse;
+                sumLstmMae   += r.lstm_mae;
+
+                const minVal = Math.min(r.arima_rmse, r.xgboost_rmse, r.lstm_rmse);
+                let winnerBadge = '';
+                if (minVal === r.arima_rmse) {
+                    winnerBadge = '<span class="pill pill-arima">ARIMA(1, 1, 1)</span>';
+                } else if (minVal === r.xgboost_rmse) {
+                    winnerBadge = '<span class="pill pill-xgb">XGBoost v2</span>';
+                } else {
+                    winnerBadge = '<span class="pill pill-lstm">LSTM</span>';
+                }
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>ล่วงหน้า ${idx + 1} วัน (${r.horizon})</strong></td>
+                    <td class="${minVal === r.arima_rmse ? 'win-cell' : ''}">${r.arima_rmse.toFixed(2)} / ${r.arima_mae.toFixed(2)} µg/m³</td>
+                    <td class="${minVal === r.xgboost_rmse ? 'win-cell' : ''}">${r.xgboost_rmse.toFixed(2)} µg/m³</td>
+                    <td class="${minVal === r.lstm_rmse ? 'win-cell' : ''}">${r.lstm_rmse.toFixed(2)} / ${r.lstm_mae.toFixed(2)} µg/m³</td>
+                    <td>${winnerBadge}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            const n = rows.length;
+            const avgRow = document.createElement('tr');
+            avgRow.className = 'avg-row';
+            avgRow.innerHTML = `
+                <td>ค่าเฉลี่ยรวม 7 วัน</td>
+                <td class="win-cell">${(sumArimaRmse / n).toFixed(2)} / ${(sumArimaMae / n).toFixed(2)} µg/m³</td>
+                <td>${(sumXgbRmse / n).toFixed(2)} µg/m³</td>
+                <td>${(sumLstmRmse / n).toFixed(2)} / ${(sumLstmMae / n).toFixed(2)} µg/m³</td>
+                <td><span class="pill pill-arima">ARIMA(1, 1, 1)</span></td>
+            `;
+            tbody.appendChild(avgRow);
         }
 
-        function renderXAI() {
-            const box = document.getElementById("xaiContainer");
-            box.innerHTML = XAI_V2_FACTORS.map(f => `
-                <div>
-                    <div class="xai-item-top">
-                        <span>${f.name}</span>
-                        <span style="color: #2563eb;">${f.pct}%</span>
-                    </div>
-                    <div class="xai-bar-bg">
-                        <div class="xai-bar-fill" style="width: ${f.pct}%;"></div>
-                    </div>
-                </div>
-            `).join("");
-        }
+        function renderCharts(rows) {
+            const labels = rows.map(r => r.horizon);
+            const arimaVals = rows.map(r => r.arima_rmse);
+            const xgbVals = rows.map(r => r.xgboost_rmse);
+            const lstmVals = rows.map(r => r.lstm_rmse);
 
-        function renderChart(labels, preds, lowers, uppers) {
-            const ctx = document.getElementById("forecastLineChart").getContext("2d");
-            if (lineChart) lineChart.destroy();
-
-            lineChart = new Chart(ctx, {
-                type: "line",
+            new Chart(document.getElementById('horizonLineChart').getContext('2d'), {
+                type: 'line',
                 data: {
                     labels: labels,
                     datasets: [
                         {
-                            label: "ค่าพยากรณ์ PM2.5 (µg/m³)",
-                            data: preds,
-                            borderColor: "#2563eb",
-                            backgroundColor: "#2563eb",
-                            borderWidth: 3,
+                            label: 'ARIMA(1, 1, 1) [โมเดลหลัก]',
+                            data: arimaVals,
+                            borderColor: '#2563eb',
+                            backgroundColor: 'rgba(37, 99, 235, 0.12)',
+                            borderWidth: 3.5,
                             pointRadius: 5,
-                            tension: 0.3,
-                            datalabels: {
-                                align: "top",
-                                offset: 6,
-                                color: "#0f172a",
-                                font: { weight: "bold", size: 11, family: "Kanit" },
-                                formatter: v => Number(v).toFixed(1)
-                            }
+                            tension: 0.25,
+                            fill: false
                         },
                         {
-                            label: "ขอบเขตบน (90% Upper)",
-                            data: uppers,
-                            borderColor: "rgba(148, 163, 184, 0.7)",
-                            borderDash: [5, 5],
-                            borderWidth: 1.5,
-                            pointRadius: 0,
-                            fill: false,
-                            tension: 0.3,
-                            datalabels: { display: false }
+                            label: 'XGBoost v2 [เปรียบเทียบ]',
+                            data: xgbVals,
+                            borderColor: '#f59e0b',
+                            borderWidth: 2.5,
+                            borderDash: [6, 4],
+                            pointRadius: 4,
+                            tension: 0.25,
+                            fill: false
                         },
                         {
-                            label: "ขอบเขตล่าง (90% Lower)",
-                            data: lowers,
-                            borderColor: "rgba(148, 163, 184, 0.7)",
-                            backgroundColor: "rgba(37, 99, 235, 0.08)",
-                            borderDash: [5, 5],
-                            borderWidth: 1.5,
-                            pointRadius: 0,
-                            fill: "-1",
-                            tension: 0.3,
-                            datalabels: { display: false }
+                            label: 'LSTM [เปรียบเทียบ]',
+                            data: lstmVals,
+                            borderColor: '#8b5cf6',
+                            borderWidth: 2.5,
+                            borderDash: [3, 3],
+                            pointRadius: 4,
+                            tension: 0.25,
+                            fill: false
                         }
                     ]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    plugins: {
+                        datalabels: { display: false },
+                        legend: { position: 'top', labels: { font: { family: 'Kanit', size: 12 } } }
+                    },
                     scales: {
-                        y: { beginAtZero: true, grace: "20%", title: { display: true, text: "PM2.5 (µg/m³)" } },
-                        x: { grid: { display: false }, ticks: { font: { family: "Kanit", size: 11 } } }
+                        y: {
+                            beginAtZero: true,
+                            title: { display: true, text: 'RMSE (µg/m³)', font: { family: 'Kanit' } }
+                        },
+                        x: {
+                            ticks: { font: { family: 'Kanit' } }
+                        }
+                    }
+                }
+            });
+
+            const avgArima = Number((arimaVals.reduce((a, b) => a + b, 0) / arimaVals.length).toFixed(2));
+            const avgXgb   = Number((xgbVals.reduce((a, b) => a + b, 0) / xgbVals.length).toFixed(2));
+            const avgLstm  = Number((lstmVals.reduce((a, b) => a + b, 0) / lstmVals.length).toFixed(2));
+
+            new Chart(document.getElementById('avgBarChart').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['ARIMA(1, 1, 1)\n(โมเดลหลัก)', 'XGBoost v2\n(เปรียบเทียบ)', 'LSTM\n(เปรียบเทียบ)'],
+                    datasets: [{
+                        label: 'RMSE เฉลี่ย 7 วัน (µg/m³)',
+                        data: [avgArima, avgXgb, avgLstm],
+                        backgroundColor: ['#2563eb', '#f59e0b', '#8b5cf6'],
+                        borderRadius: 6,
+                        barPercentage: 0.55
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'top',
+                            font: { family: 'Kanit', weight: 'bold', size: 12 },
+                            color: '#0f172a',
+                            formatter: (v) => v.toFixed(2) + ' µg/m³'
+                        }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, grace: '22%', title: { display: true, text: 'RMSE เฉลี่ย (µg/m³)' } },
+                        x: { ticks: { font: { family: 'Kanit', size: 11 } }, grid: { display: false } }
                     }
                 }
             });
         }
 
-        async function loadDashboardData() {
+        async function initDashboard() {
+            let rows = defaultComparison;
             try {
-                const res = await fetch(`./forecast_output.json?t=${Date.now()}`);
-                if (!res.ok) throw new Error("ไม่พบไฟล์ forecast_output.json");
-                const data = await res.json();
-
-                const meta = data.metadata;
-                const forecasts = data.forecast || [];
-
-                document.getElementById("lastUpdatedText").innerText = `${meta.last_updated} (${meta.system_status})`;
-                document.getElementById("kpiCurrent").innerText = Number(meta.current_pm25).toFixed(1);
-
-                if (forecasts.length > 0) {
-                    const t1 = Number(forecasts[0].pm25_pred);
-                    const b1 = getBadgeInfo(t1);
-                    document.getElementById("kpiNextDay").innerText = t1.toFixed(1);
-                    document.getElementById("kpiNextBadge").innerHTML = `<span class="badge ${b1.cls}">${b1.text}</span>`;
+                const res = await fetch(`./forecast_output.json?t=${new Date().getTime()}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.model_comparison_7d && data.model_comparison_7d.length === 7) {
+                        rows = data.model_comparison_7d;
+                    }
+                    if (data.arima_diagnostics && data.metadata) {
+                        const d = data.arima_diagnostics;
+                        document.getElementById('kpiArimaParams').innerText =
+                            `AR(1): ${d.ar_l1} | MA(1): ${d.ma_l1} | อัปเดต: ${data.metadata.last_updated}`;
+                    }
                 }
-
-                const labels = forecasts.map(f => `${f.horizon} (${f.forecast_date.slice(5)})`);
-                const preds = forecasts.map(f => Number(f.pm25_pred));
-                const lowers = forecasts.map(f => Number(f.ci_lower_90));
-                const uppers = forecasts.map(f => Number(f.ci_upper_90));
-
-                renderChart(labels, preds, lowers, uppers);
-                renderXAI();
-
-                const tbody = document.getElementById("horizonTableBody");
-                tbody.innerHTML = forecasts.map(f => {
-                    const b = getBadgeInfo(f.pm25_pred);
-                    return `
-                        <tr>
-                            <td><strong>${f.horizon}</strong></td>
-                            <td>${f.forecast_date}</td>
-                            <td><strong style="color:#2563eb;">${Number(f.pm25_pred).toFixed(2)} µg/m³</strong></td>
-                            <td>${Number(f.ci_lower_90).toFixed(2)} µg/m³</td>
-                            <td>${Number(f.ci_upper_90).toFixed(2)} µg/m³</td>
-                            <td><span style="color:#64748b;">${HORIZON_RMSE[f.horizon] || "-"}</span></td>
-                            <td><span class="badge ${b.cls}">${f.status_th || b.text}</span></td>
-                        </tr>
-                    `;
-                }).join("");
             } catch (err) {
-                document.getElementById("lastUpdatedText").innerText = "เกิดข้อผิดพลาดในการโหลดข้อมูล";
-                console.error(err);
+                console.warn("ใช้ค่าอ้างอิงเริ่มต้นสำหรับตารางเปรียบเทียบ:", err);
             }
+
+            renderComparisonTable(rows);
+            renderCharts(rows);
         }
 
-        document.addEventListener("DOMContentLoaded", loadDashboardData);
+        document.addEventListener("DOMContentLoaded", initDashboard);
     </script>
 </body>
 </html>

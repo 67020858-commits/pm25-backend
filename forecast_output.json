@@ -4,73 +4,150 @@
     "latitude": 19.1665,
     "longitude": 99.9019,
     "last_updated": "2026-12-01",
-    "current_pm25": 11.4,
+    "current_pm25": 17.3,
     "unit": "µg/m³",
-    "system_status": "Operational (Real-time Open-Meteo + XGBoost v2)"
+    "primary_model": "ARIMA(1, 1, 1)",
+    "benchmark_models": [
+      "XGBoost v2",
+      "LSTM"
+    ],
+    "system_status": "Operational (Real-time Open-Meteo + ARIMA(1, 1, 1))"
+  },
+  "arima_diagnostics": {
+    "order": [
+      1,
+      1,
+      1
+    ],
+    "history_days_used": 91,
+    "ar_l1": 0.5361,
+    "ma_l1": -0.9889,
+    "sigma2": 6.59,
+    "aic": 433.63,
+    "avg_rmse_7d": 17.0,
+    "avg_mae_7d": 9.12
   },
   "forecast": [
     {
       "horizon": "t+1",
       "forecast_date": "2026-12-02",
-      "pm25_pred": 17.57,
-      "ci_lower_90": 4.13,
-      "ci_upper_90": 31.0,
-      "status_en": "Good",
-      "status_th": "ดี"
+      "pm25_pred": 12.99,
+      "ci_lower_90": 0.0,
+      "ci_upper_90": 27.29,
+      "status_en": "Very Good",
+      "status_th": "ดีมาก"
     },
     {
       "horizon": "t+2",
       "forecast_date": "2026-12-03",
-      "pm25_pred": 20.9,
+      "pm25_pred": 10.65,
       "ci_lower_90": 0.0,
-      "ci_upper_90": 42.24,
-      "status_en": "Good",
-      "status_th": "ดี"
+      "ci_upper_90": 30.64,
+      "status_en": "Very Good",
+      "status_th": "ดีมาก"
     },
     {
       "horizon": "t+3",
       "forecast_date": "2026-12-04",
-      "pm25_pred": 26.84,
-      "ci_lower_90": 4.6,
-      "ci_upper_90": 49.08,
-      "status_en": "Moderate",
-      "status_th": "ปานกลาง"
+      "pm25_pred": 9.4,
+      "ci_lower_90": 0.0,
+      "ci_upper_90": 33.62,
+      "status_en": "Very Good",
+      "status_th": "ดีมาก"
     },
     {
       "horizon": "t+4",
       "forecast_date": "2026-12-05",
-      "pm25_pred": 26.34,
+      "pm25_pred": 8.73,
       "ci_lower_90": 0.0,
-      "ci_upper_90": 55.32,
-      "status_en": "Moderate",
-      "status_th": "ปานกลาง"
+      "ci_upper_90": 37.42,
+      "status_en": "Very Good",
+      "status_th": "ดีมาก"
     },
     {
       "horizon": "t+5",
       "forecast_date": "2026-12-06",
-      "pm25_pred": 28.37,
+      "pm25_pred": 8.37,
       "ci_lower_90": 0.0,
-      "ci_upper_90": 64.96,
-      "status_en": "Moderate",
-      "status_th": "ปานกลาง"
+      "ci_upper_90": 41.27,
+      "status_en": "Very Good",
+      "status_th": "ดีมาก"
     },
     {
       "horizon": "t+6",
       "forecast_date": "2026-12-07",
-      "pm25_pred": 22.65,
+      "pm25_pred": 8.18,
       "ci_lower_90": 0.0,
-      "ci_upper_90": 62.44,
-      "status_en": "Good",
-      "status_th": "ดี"
+      "ci_upper_90": 44.4,
+      "status_en": "Very Good",
+      "status_th": "ดีมาก"
     },
     {
       "horizon": "t+7",
       "forecast_date": "2026-12-08",
-      "pm25_pred": 26.99,
+      "pm25_pred": 8.07,
       "ci_lower_90": 0.0,
-      "ci_upper_90": 66.11,
-      "status_en": "Moderate",
-      "status_th": "ปานกลาง"
+      "ci_upper_90": 47.47,
+      "status_en": "Very Good",
+      "status_th": "ดีมาก"
+    }
+  ],
+  "model_comparison_7d": [
+    {
+      "horizon": "t+1",
+      "arima_rmse": 8.69,
+      "arima_mae": 4.34,
+      "xgboost_rmse": 8.17,
+      "lstm_rmse": 15.04,
+      "lstm_mae": 7.79
+    },
+    {
+      "horizon": "t+2",
+      "arima_rmse": 12.15,
+      "arima_mae": 6.6,
+      "xgboost_rmse": 12.97,
+      "lstm_rmse": 16.81,
+      "lstm_mae": 8.63
+    },
+    {
+      "horizon": "t+3",
+      "arima_rmse": 14.72,
+      "arima_mae": 8.31,
+      "xgboost_rmse": 13.52,
+      "lstm_rmse": 18.23,
+      "lstm_mae": 9.23
+    },
+    {
+      "horizon": "t+4",
+      "arima_rmse": 17.44,
+      "arima_mae": 9.85,
+      "xgboost_rmse": 17.62,
+      "lstm_rmse": 19.4,
+      "lstm_mae": 9.58
+    },
+    {
+      "horizon": "t+5",
+      "arima_rmse": 20.0,
+      "arima_mae": 10.85,
+      "xgboost_rmse": 22.24,
+      "lstm_rmse": 20.82,
+      "lstm_mae": 10.14
+    },
+    {
+      "horizon": "t+6",
+      "arima_rmse": 22.02,
+      "arima_mae": 11.63,
+      "xgboost_rmse": 24.19,
+      "lstm_rmse": 21.83,
+      "lstm_mae": 10.62
+    },
+    {
+      "horizon": "t+7",
+      "arima_rmse": 23.95,
+      "arima_mae": 12.27,
+      "xgboost_rmse": 23.78,
+      "lstm_rmse": 22.68,
+      "lstm_mae": 11.04
     }
   ]
 }

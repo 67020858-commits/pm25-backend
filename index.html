@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>รายงานผล PM2.5 สนามกีฬาจังหวัดพะเยา</title>
+    <title>รายงานผล PM2.5 สนามกีฬาจังหวัดพะเยา | ARIMA(1, 1, 1)</title>
 
     <!-- Google Fonts: Kanit -->
     <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -29,10 +29,17 @@
         .btn-dashboard { background-color: #0f172a; color: white; text-decoration: none; padding: 9px 18px; border-radius: 6px; font-weight: 500; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 6px; transition: 0.2s; }
         .btn-dashboard:hover { background-color: #334155; }
         .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
-        @media (max-width: 700px) { .summary-grid { grid-template-columns: 1fr; } }
-        .summary-card { background-color: #f8fafc; border-radius: 8px; padding: 16px; text-align: center; }
+        .param-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 14px; }
+        @media (max-width: 760px) {
+            .summary-grid, .param-grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 520px) {
+            .summary-grid, .param-grid { grid-template-columns: 1fr; }
+        }
+        .summary-card { background-color: #f8fafc; border-radius: 8px; padding: 16px; text-align: center; border: 1px solid #e2e8f0; }
         .summary-title { font-size: 0.85rem; color: #64748b; font-weight: 600; margin-bottom: 8px; }
-        .summary-value { font-size: 1.6rem; font-weight: 800; color: #0f172a; }
+        .summary-value { font-size: 1.55rem; font-weight: 800; color: #0f172a; }
+        .param-sub { font-size: 0.78rem; color: #64748b; margin-top: 4px; }
         .badge { padding: 6px 16px; border-radius: 20px; color: white; font-size: 0.85rem; font-weight: 600; display: inline-block; }
         .bg-very-good { background-color: #0ea5e9; color: #fff; }
         .bg-good { background-color: #10b981; color: #fff; }
@@ -51,9 +58,7 @@
         .progress-box { width: 80%; max-width: 400px; text-align: center; }
         .progress-bar-container { width: 100%; height: 14px; background-color: #e2e8f0; border-radius: 20px; overflow: hidden; margin-top: 10px; }
         .progress-bar { width: 0%; height: 100%; background: #2563eb; transition: width 0.3s; }
-        
-        .feature-bar-bg { background-color: #e2e8f0; border-radius: 6px; height: 10px; width: 100%; overflow: hidden; }
-        .feature-bar-fill { background-color: #2563eb; height: 100%; border-radius: 6px; }
+        .model-note { background-color: #eff6ff; border-left: 4px solid #2563eb; padding: 12px 16px; border-radius: 6px; margin-top: 14px; font-size: 0.9rem; color: #1e3a8a; }
     </style>
 </head>
 <body>
@@ -64,13 +69,13 @@
                 <div>
                     <h1 class="header-title">📊 รายงานและพยากรณ์ PM2.5 สนามกีฬาจังหวัดพะเยา</h1>
                     <div style="font-size: 0.85rem; color: #64748b; margin-top: 4px;">
-                        โมเดลพยากรณ์: <b>XGBoost v2 (7-Day Multi-Horizon)</b> | อัปเดตข้อมูลล่าสุด: <b id="lastUpdateBadge">กำลังโหลด...</b>
+                        โมเดลพยากรณ์หลัก: <b>ARIMA(1, 1, 1) (7-Day Time-Series Forecast)</b> | โมเดลเปรียบเทียบ: XGBoost v2, LSTM | อัปเดตล่าสุด: <b id="lastUpdateBadge">กำลังโหลด...</b>
                     </div>
                 </div>
                 <div class="controls-group">
                     <input type="date" id="dateSelect" title="วันที่ฐานข้อมูลล่าสุด">
                     <button class="btn-primary" onclick="fetchData()">🔄 อัปเดต</button>
-                    <a href="Dashboard.html" class="btn-dashboard">📈 หน้าวิเคราะห์โมเดล</a>
+                    <a href="Dashboard.html" class="btn-dashboard">📈 เปรียบเทียบ 3 โมเดล</a>
                 </div>
             </div>
 
@@ -91,7 +96,7 @@
         </div>
 
         <section class="card">
-            <h2 class="header-title">📖 แผนที่ตำแหน่งสถานีเรียลไทม์ และจุดตรวจวัดหลัก</h2>
+            <h2 class="header-title">🗺️ แผนที่ตำแหน่งสถานีเรียลไทม์ และจุดตรวจวัดหลัก</h2>
             <div id="map" style="margin-top: 12px;"></div>
         </section>
 
@@ -106,17 +111,43 @@
                 </div>
             </div>
 
-            <h2 class="header-title">📈 กราฟแนวโน้ม PM2.5 วันนี้ และพยากรณ์ล่วงหน้า 7 วัน</h2>
+            <h2 class="header-title">📈 กราฟแนวโน้ม PM2.5 วันนี้ และพยากรณ์ล่วงหน้า 7 วัน (ARIMA 1,1,1)</h2>
             <div class="chart-container">
                 <canvas id="pm25Chart"></canvas>
             </div>
         </section>
 
-        <!-- XAI Feature Importance Section -->
+        <!-- ARIMA(1, 1, 1) Model Diagnostics Section -->
         <section class="card">
-            <h2 class="header-title">🔍 ปัจจัยที่มีผลต่อการทำนายฝุ่น (XAI Feature Importance)</h2>
-            <p style="font-size: 0.85rem; color: #64748b; margin-top: 4px; margin-bottom: 16px;">สัดส่วนความสำคัญของปัจจัยแวดล้อมและชั้นบรรยากาศที่โมเดล XGBoost v2 นำมาใช้คำนวณ</p>
-            <div id="featureImportanceBox" style="display: flex; flex-direction: column; gap: 12px;"></div>
+            <h2 class="header-title">⚙️ โครงสร้างและพารามิเตอร์โมเดลหลัก ARIMA(1, 1, 1)</h2>
+            <p style="font-size: 0.85rem; color: #64748b; margin-top: 4px; margin-bottom: 0;">
+                พยากรณ์อนุกรมเวลาด้วยสมการ Autoregressive (p=1), Differencing (d=1) และ Moving Average (q=1)
+            </p>
+            <div class="param-grid">
+                <div class="summary-card">
+                    <div class="summary-title">สัมประสิทธิ์ AR(1)</div>
+                    <div class="summary-value" style="color:#2563eb;" id="arimaAr1">--</div>
+                    <div class="param-sub">อิทธิพลจากค่าฝุ่นวันก่อนหน้า</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-title">สัมประสิทธิ์ MA(1)</div>
+                    <div class="summary-value" style="color:#2563eb;" id="arimaMa1">--</div>
+                    <div class="param-sub">การปรับชดเชยความคลาดเคลื่อน</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-title">RMSE เฉลี่ย 7 วัน (ชุดทดสอบ)</div>
+                    <div class="summary-value" style="color:#10b981;" id="arimaAvgRmse">17.00</div>
+                    <div class="param-sub">µg/m³ (ต่ำสุดจากทั้ง 3 โมเดล)</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-title">ค่า AIC ล่าสุด</div>
+                    <div class="summary-value" id="arimaAic">--</div>
+                    <div class="param-sub" id="arimaHistDays">อ้างอิงข้อมูล 90 วันล่าสุด</div>
+                </div>
+            </div>
+            <div class="model-note">
+                📌 <strong>สรุปผลการประเมิน:</strong> โมเดลหลัก <strong>ARIMA(1, 1, 1)</strong> ทำค่าความคลาดเคลื่อนเฉลี่ยรวม 7 วันต่ำที่สุด (<strong>RMSE 17.00 µg/m³</strong>, MAE 9.12 µg/m³) เหนือกว่าโมเดลเปรียบเทียบ <strong>XGBoost v2</strong> (17.50 µg/m³) และ <strong>LSTM</strong> (19.26 µg/m³) — ดูรายละเอียดการเปรียบเทียบรายวันได้ที่หน้า <a href="Dashboard.html" style="color:#1d4ed8; font-weight:600;">วิเคราะห์และเปรียบเทียบ 3 โมเดล</a>
+            </div>
         </section>
 
         <section class="card">
@@ -128,7 +159,7 @@
                             <th>ระยะเวลา</th>
                             <th>วันที่</th>
                             <th>ค่าตรวจวัดล่าสุด</th>
-                            <th>ค่าพยากรณ์ (XGBoost v2)</th>
+                            <th>ค่าพยากรณ์ (ARIMA 1,1,1)</th>
                             <th>ช่วงความเชื่อมั่น (90% CI)</th>
                             <th>ระดับคุณภาพอากาศ</th>
                         </tr>
@@ -142,30 +173,6 @@
     <script>
         const WAQI_TOKEN = '012861731ffb009f24137beadf87089b37fd31bf';
         const STADIUM_COORDS = [19.1665, 99.9019];
-
-        const featureNamesTH = {
-            'PM25_lag1': 'ค่าฝุ่นเมื่อวาน (PM2.5 Lag 1 วัน)',
-            'PM25_lag2': 'ค่าฝุ่นเมื่อ 2 วันก่อน (Lag 2 วัน)',
-            'PM25_lag3': 'ค่าฝุ่นเมื่อ 3 วันก่อน (Lag 3 วัน)',
-            'PM25_lag7': 'ค่าฝุ่นเมื่อ 7 วันก่อน (Lag 7 วัน)',
-            'PM25_roll3_mean': 'ค่าเฉลี่ยฝุ่นสะสม 3 วัน (Rolling Mean 3d)',
-            'PM25_roll7_mean': 'ค่าเฉลี่ยฝุ่นสะสม 7 วัน (Rolling Mean 7d)',
-            'BLH_Min': 'เพดานการลอยตัวอากาศต่ำสุด (BLH Min)',
-            'BLH_Mean': 'เพดานการลอยตัวอากาศเฉลี่ย (BLH Mean)',
-            'Is_Smog_Season': 'ช่วงฤดูหมอกควัน (ม.ค. - เม.ย.)',
-            'temp': 'อุณหภูมิอากาศ',
-            'humidity': 'ความชื้นสัมพัทธ์',
-            'wind_speed': 'ความเร็วลม',
-            'hotspot_count': 'จำนวนจุดความร้อน (Hotspot)'
-        };
-
-        const defaultV2Features = [
-            { factor: 'PM25_lag1', impact_percent: 45.0 },
-            { factor: 'BLH_Min', impact_percent: 22.5 },
-            { factor: 'Is_Smog_Season', impact_percent: 14.8 },
-            { factor: 'PM25_roll3_mean', impact_percent: 10.2 },
-            { factor: 'hotspot_count', impact_percent: 7.5 }
-        ];
 
         let pmChart = null;
         let map = null;
@@ -237,7 +244,7 @@
 
         async function initMap() {
             if (map !== null) return;
-            
+
             map = L.map('map').setView(STADIUM_COORDS, 9);
 
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -287,7 +294,7 @@
                 data: {
                     labels: labels,
                     datasets: [{
-                        label: 'ค่า PM2.5 วันนี้ และพยากรณ์ 7 วัน (µg/m³)',
+                        label: 'ค่า PM2.5 วันนี้ และพยากรณ์ 7 วันด้วย ARIMA(1, 1, 1) (µg/m³)',
                         data: values,
                         backgroundColor: barColors,
                         borderRadius: 4,
@@ -313,24 +320,15 @@
             });
         }
 
-        function renderFeatureImportance(importanceList) {
-            const container = document.getElementById('featureImportanceBox');
-            const list = (importanceList && importanceList.length > 0) ? importanceList : defaultV2Features;
-
-            container.innerHTML = list.map(item => {
-                const displayName = featureNamesTH[item.factor] || item.factor;
-                return `
-                    <div style="background-color: #f8fafc; padding: 10px 14px; border-radius: 8px; border: 1px solid #e2e8f0;">
-                        <div style="display: flex; justify-content: space-between; font-size: 0.95rem; font-weight: 600; margin-bottom: 6px;">
-                            <span>📌 ปัจจัย: ${displayName}</span>
-                            <span style="color: #2563eb; font-weight: 700;">${item.impact_percent}%</span>
-                        </div>
-                        <div class="feature-bar-bg">
-                            <div class="feature-bar-fill" style="width: ${item.impact_percent}%;"></div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
+        function renderArimaDiagnostics(diag) {
+            if (!diag) return;
+            document.getElementById('arimaAr1').innerText = diag.ar_l1 !== undefined ? Number(diag.ar_l1).toFixed(4) : '--';
+            document.getElementById('arimaMa1').innerText = diag.ma_l1 !== undefined ? Number(diag.ma_l1).toFixed(4) : '--';
+            document.getElementById('arimaAvgRmse').innerText = diag.avg_rmse_7d !== undefined ? Number(diag.avg_rmse_7d).toFixed(2) : '17.00';
+            document.getElementById('arimaAic').innerText = diag.aic !== undefined ? Number(diag.aic).toFixed(1) : '--';
+            if (diag.history_days_used) {
+                document.getElementById('arimaHistDays').innerText = `อ้างอิงข้อมูล ${diag.history_days_used} วันล่าสุด`;
+            }
         }
 
         function renderTable(tableRows) {
@@ -357,8 +355,8 @@
             loader.style.display = 'flex';
 
             try {
-                updateProgress(40, "กำลังอ่านข้อมูลพยากรณ์ล่าสุดจากระบบ...");
-                
+                updateProgress(40, "กำลังอ่านข้อมูลพยากรณ์ ARIMA(1, 1, 1) ล่าสุดจากระบบ...");
+
                 const res = await fetch(`./forecast_output.json?t=${new Date().getTime()}`);
                 if (!res.ok) throw new Error('ไม่พบไฟล์ forecast_output.json');
 
@@ -379,7 +377,7 @@
 
                 document.getElementById('statAvg').innerText = `${avgVal} µg/m³`;
                 document.getElementById('statMax').innerText = `${maxVal} µg/m³`;
-                
+
                 const riskBadge = document.getElementById('statRisk');
                 const riskInfo = getAQIBadge(maxVal);
                 riskBadge.innerText = riskInfo.text;
@@ -389,7 +387,7 @@
                     stationMarker.setPopupContent(
                         `<b>จุดตรวจวัดหลัก: สนามกีฬาจังหวัดพะเยา</b><br>` +
                         `ค่าฝุ่นวันนี้ (${meta.last_updated}): <b>${currentPm.toFixed(1)} µg/m³</b><br>` +
-                        `พยากรณ์พรุ่งนี้: <b>${forecasts[0] ? Number(forecasts[0].pm25_pred).toFixed(1) : '-'} µg/m³</b>`
+                        `พยากรณ์พรุ่งนี้ (ARIMA 1,1,1): <b>${forecasts[0] ? Number(forecasts[0].pm25_pred).toFixed(1) : '-'} µg/m³</b>`
                     ).openPopup();
                 }
 
@@ -422,7 +420,7 @@
                 });
 
                 renderChart(labels, allValues8Days);
-                renderFeatureImportance(data.feature_importance_top5);
+                renderArimaDiagnostics(data.arima_diagnostics);
                 renderTable(tableRows);
 
                 updateProgress(100, "เรียบร้อย!");

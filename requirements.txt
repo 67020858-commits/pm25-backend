@@ -1,6 +1,5 @@
 ﻿pandas
 numpy
-xgboost
+statsmodels
 scikit-learn
-joblib
 requests
