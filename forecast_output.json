@@ -3,8 +3,8 @@
     "location": "Phayao Stadium",
     "latitude": 19.1665,
     "longitude": 99.9019,
-    "last_updated": "2026-12-10",
-    "current_pm25": 16.5,
+    "last_updated": "2026-12-11",
+    "current_pm25": 13.6,
     "unit": "µg/m³",
     "primary_model": "ARIMA(1, 1, 1)",
     "benchmark_models": [
@@ -20,74 +20,74 @@
       1
     ],
     "history_days_used": 91,
-    "ar_l1": 0.4067,
-    "ma_l1": -0.835,
-    "sigma2": 8.25,
-    "aic": 451.93,
+    "ar_l1": 0.4178,
+    "ma_l1": -0.8443,
+    "sigma2": 8.11,
+    "aic": 450.38,
     "avg_rmse_7d": 17.0,
     "avg_mae_7d": 9.12
   },
   "forecast": [
     {
       "horizon": "t+1",
-      "forecast_date": "2026-12-11",
-      "pm25_pred": 15.22,
-      "ci_lower_90": 0.92,
-      "ci_upper_90": 29.51,
-      "status_en": "Good",
-      "status_th": "ดี"
+      "forecast_date": "2026-12-12",
+      "pm25_pred": 13.64,
+      "ci_lower_90": 0.0,
+      "ci_upper_90": 27.93,
+      "status_en": "Very Good",
+      "status_th": "ดีมาก"
     },
     {
       "horizon": "t+2",
-      "forecast_date": "2026-12-12",
-      "pm25_pred": 14.69,
+      "forecast_date": "2026-12-13",
+      "pm25_pred": 13.65,
       "ci_lower_90": 0.0,
-      "ci_upper_90": 34.68,
+      "ci_upper_90": 33.64,
       "status_en": "Very Good",
       "status_th": "ดีมาก"
     },
     {
       "horizon": "t+3",
-      "forecast_date": "2026-12-13",
-      "pm25_pred": 14.48,
+      "forecast_date": "2026-12-14",
+      "pm25_pred": 13.66,
       "ci_lower_90": 0.0,
-      "ci_upper_90": 38.69,
+      "ci_upper_90": 37.88,
       "status_en": "Very Good",
       "status_th": "ดีมาก"
     },
     {
       "horizon": "t+4",
-      "forecast_date": "2026-12-14",
-      "pm25_pred": 14.39,
+      "forecast_date": "2026-12-15",
+      "pm25_pred": 13.66,
       "ci_lower_90": 0.0,
-      "ci_upper_90": 43.08,
+      "ci_upper_90": 42.35,
       "status_en": "Very Good",
       "status_th": "ดีมาก"
     },
     {
       "horizon": "t+5",
-      "forecast_date": "2026-12-15",
-      "pm25_pred": 14.35,
+      "forecast_date": "2026-12-16",
+      "pm25_pred": 13.67,
       "ci_lower_90": 0.0,
-      "ci_upper_90": 47.25,
+      "ci_upper_90": 46.57,
       "status_en": "Very Good",
       "status_th": "ดีมาก"
     },
     {
       "horizon": "t+6",
-      "forecast_date": "2026-12-16",
-      "pm25_pred": 14.34,
+      "forecast_date": "2026-12-17",
+      "pm25_pred": 13.67,
       "ci_lower_90": 0.0,
-      "ci_upper_90": 50.56,
+      "ci_upper_90": 49.89,
       "status_en": "Very Good",
       "status_th": "ดีมาก"
     },
     {
       "horizon": "t+7",
-      "forecast_date": "2026-12-17",
-      "pm25_pred": 14.33,
+      "forecast_date": "2026-12-18",
+      "pm25_pred": 13.67,
       "ci_lower_90": 0.0,
-      "ci_upper_90": 53.73,
+      "ci_upper_90": 53.06,
       "status_en": "Very Good",
       "status_th": "ดีมาก"
     }
